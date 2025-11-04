@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>İkra – Her Gün Bir Sayfa veya Âyet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- SEO Meta Tags -->
+    <meta name="author" content="@kenyoste, KarmanCorman Yazılım ve Bilişim Sistemleri" />
+    <meta name="description" content="İkra – Kur'an-ı Kerim'den her gün bir sayfa veya âyet okuyun. Psikoloji ve nörobilim destekli bu platform, az ama düzenli okuma alışkanlığını güçlendirir. @kenyoste Yazılım tarafından geliştirilen İkra, sürdürülebilir manevi gelişim için tasarlandı." />
+    <meta name="keywords" content="Kur'an, Kuran, Kuran-ı Kerim, İkra, rastgele ayet, rastgele sayfa, dini uygulama, maneviyat, günlük okuma, Kur'an çevirisi, psikoloji, alışkanlık, dopamin, nörobilim, Kenyoste, KarmanCorman Yazılım, bilişim sistemleri" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="İkra – Her Gün Bir Sayfa veya Âyet" />
+    <meta property="og:description" content="Kuran'dan her gün bir sayfa veya âyet okuyarak kalıcı bir manevi alışkanlık oluşturun. KarmanCorman Yazılım tarafından geliştirilen İkra, psikolojik olarak sürdürülebilir okuma prensiplerine dayanır." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kenyoste.com/ikra" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" href="logo.png" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#111827" />
+
+    <style>
+      #pageImg { height: 94vh; width: auto; max-width: 49%; }
+      dialog::backdrop { background: rgba(0,0,0,0.6); }
+      /* Popup üstten başlasın ve içerik kaydırılabilir olsun */
+      #onePageDialog { max-height: 85vh; overflow: auto; margin: 4vh auto 0 auto; }
+      /* Tam ekranda arka plan beyaz olsun ve içerik ortalansın */
+      #pageBox:fullscreen { background: #ffffff; display: flex; align-items: center; justify-content: center; }
+      #pageBox:fullscreen #pageImg { max-height: 100vh; max-width: 100%; height: auto; width: auto; background: #ffffff; }
+      #pageBox:fullscreen { overflow: auto; }
+      /* WebKit uyumu */
+      #pageBox:-webkit-full-screen { background: #ffffff; display: flex; align-items: center; justify-content: center; }
+      #pageBox:-webkit-full-screen #pageImg { max-height: 100vh; max-width: 100%; height: auto; width: auto; background: #ffffff; }
+      #pageBox:-webkit-full-screen { overflow: auto; }
+
+      /* Tam ekran araç çubuğu */
+      #fsToolbar { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 10000; display: none; white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 8px; }
+      #fsToolbar .btn { margin: 0 6px; padding: 8px 12px; border-radius: 10px; font-weight: 600; color: #fff; border: 1px solid rgba(255,255,255,0.35); box-shadow: 0 2px 10px rgba(0,0,0,0.15); display: inline-flex; align-items: center; gap: 8px; }
+      #fsToolbar .home { background: #111827; }
+      #fsToolbar .zin { background: #2563eb; }
+      #fsToolbar .zout { background: #2563eb; }
+      #fsToolbar .zreset { background: #374151; }
+      #fsToolbar .icon { display: none; width: 18px; height: 18px; fill: #ffffff; }
+      /* Sadece tam ekranda toolbar görünsün */
+      #pageBox:fullscreen #fsToolbar, #pageBox:-webkit-full-screen #fsToolbar { display: flex; flex-wrap: nowrap; }
+
+      /* Mobil: ikon-only kare butonlar (sadece tam ekrandayken görünür)
+         Görünürlük kuralı yukarıda: #pageBox:fullscreen #fsToolbar { display:flex }
+      */
+      @media (max-width: 640px) {
+        #fsToolbar { gap: 8px; }
+        #fsToolbar .btn { width: 48px; height: 48px; padding: 0; border-radius: 12px; justify-content: center; }
+        #fsToolbar .btn .label { display: none; }
+        #fsToolbar .btn .icon { display: block; }
+      }
+      /* Zoom sırasında daha akıcı dönüşüm */
+      #pageImg { transition: transform 0.12s ease-out; }
+
+      /* Mobil görünüm */
+      @media (max-width: 640px) {
+        #pageBadge, #pageBadgeMobile { max-width: 180px; font-size: 1.1rem; }
+        #pageBox {
+          display: flex;
+          flex-direction: column-reverse;
+          align-items: center;
+        }
+        #pageImg, #pageTranslationBox {
+          width: 100% !important;
+          max-width: 100% !important;
+          height: auto !important;
+        }
+        #pageTranslationBox {
+          margin-top: 0;
+          margin-bottom: 1rem;
+          height: auto;
+          max-height: 80vh;
+        }
+              /* Mobilde popup genişliği ve iç dolgusu optimize */
+      #onePageDialog, #howToUseDialog { width: 94vw; padding: 1.25rem; max-height: 86vh; margin-top: 3vh; }
+      
+      /* Modal içinde klavye tuşları mobil görünümü */
+      #howToUseDialog kbd {
+        font-size: 0.75rem;
+        padding: 0.5rem 0.75rem;
+      }
+
+      /* Tab butonları stilleri */
+      .tab-button {
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+      .tab-button:hover:not(.active) {
+        color: #374151;
+      }
+      .tab-button.active {
+        border-color: #111827 !important;
+        color: #111827 !important;
+      }
+      .tab-content {
+        animation: fadeIn 0.2s ease;
+      }
+
+        /* Başlıktaki metinleri yan yana göster (mobilde yer kazan) */
+        header .space-y-1 { display: flex; flex-direction: row; align-items: baseline; gap: 8px; row-gap: 0; }
+        header .space-y-1 > * { margin: 0 !important; }
+        header .space-y-1 p { white-space: nowrap; font-size: 0.9rem; }
+        
+        /* Mobil butonlar için küçük font */
+        #headerRow1Mobile button,
+        #headerRow2Mobile button,
+        #headerRow3Mobile button,
+        #headerRow3Mobile a {
+          font-size: 0.75rem;
+          padding: 0.4rem 0.6rem;
+          height: 36px;
+        }
+      }
+
+      #installPrompt {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 85%;
+        background: #111827;
+        color: white;
+        padding: 14px 18px;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        animation: fadeIn 0.5s ease-in-out;
+        z-index: 9999;
+      }
+
+      #installPrompt button {
+        background: linear-gradient(90deg, #22c55e, #16a34a);
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: background 0.2s ease;
+      }
+
+      #installPrompt button:hover {
+        background: linear-gradient(90deg, #16a34a, #15803d);
+      }
+
+      #installProgressWrap { width: 100%; height: 2px; background: rgba(255,255,255,0.35); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+      #installProgress { height: 100%; width: 0%; background: #ffffff; }
+
+      @keyframes progress5 { from { width: 0%; } to { width: 100%; } }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateX(-50%) translateY(15px); }
+        to { opacity: 1; transform: translateX(-50%) translateY(0); }
+      }
+
+      /* Yerel (içerik alanı) yükleme kaplaması */
+      .loaderLocal { position: absolute; inset: 0; background: rgba(255,255,255,0.9); display: none; align-items: center; justify-content: center; z-index: 10; border-radius: 0.75rem; }
+      .spinner { width: 42px; height: 42px; border: 3px solid #e5e7eb; border-top-color: #111827; border-radius: 9999px; animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .inlineSpinner { width: 20px; height: 20px; border: 2px solid #e5e7eb; border-top-color: #111827; border-radius: 9999px; animation: spin 0.8s linear infinite; display: inline-block; vertical-align: middle; }
+
+      /* Header düzen stabilizasyonu */
+      #pageBadge, #pageBadgeMobile { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-top: 0.5rem; padding-bottom: 0.5rem; font-size: 1.5rem; }
+      #headerActions button, #headerActions a { height: 40px; padding-left: 16px; padding-right: 16px; display: inline-flex; align-items: center; justify-content: center; }
+      .mode-ayah #fullScreenBtn, .mode-ayah #fullScreenBtnMobile { display: none !important; }
+      .mode-ayah #pageBadge, .mode-ayah #pageBadgeMobile { min-width: 300px; max-width: 100%; }
+      .mode-ayah #pageBox { display: none !important; }
+      .mode-page #ayahContainer { display: none !important; }
+      
+      /* Mobilde ayet badge'i daha küçük */
+      @media (max-width: 640px) {
+        .mode-ayah #pageBadge, .mode-ayah #pageBadgeMobile {
+          min-width: auto !important;
+          max-width: 100% !important;
+          font-size: 0.85rem !important;
+          padding-top: 0.35rem !important;
+          padding-bottom: 0.35rem !important;
+          padding-left: 0.6rem !important;
+          padding-right: 0.6rem !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
+    <main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-10 relative">
+      <!-- Masaüstünde soru işareti butonu - sayfanın en sağında -->
+      <button id="howToUseBtn" class="hidden sm:flex fixed top-6 right-6 w-10 h-10 rounded-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 hover:text-gray-800 items-center justify-center text-lg font-semibold transition shadow-lg z-50" aria-label="Nasıl Kullanılır">
+        ?
+      </button>
+      <section class="bg-white rounded-2xl shadow-sm border border-gray-200">
+        <header class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 p-5 sm:p-6 border-b border-gray-100 relative">
+          <div class="space-y-1 flex-shrink-0 flex items-start gap-2">
+            <div>
+              <h1 class="text-2xl font-semibold tracking-tight">İkra!</h1>
+              <p class="text-sm text-gray-500">En hayırlı amel, az da olsa devamlı olandır</p>
+            </div>
+            <!-- Mobilde soru işareti butonu -->
+            <button id="howToUseBtnMobile" class="sm:hidden mt-1 w-7 h-7 rounded-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 hover:text-gray-800 flex items-center justify-center text-sm font-semibold transition shadow-sm" aria-label="Nasıl Kullanılır">
+              ?
+            </button>
+          </div>
+          <div id="headerActions" class="w-full sm:w-auto">
+            <!-- Masaüstü: 2 satır, 4 sütun -->
+            <div id="headerRow1" class="hidden sm:grid sm:grid-cols-4 gap-2 items-center mb-2">
+              <span id="pageBadge" class="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 border border-gray-200 whitespace-nowrap">Sayfa –</span>
+              <button id="randomPageBtn" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-gray-900 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-400 transition">Rastgele Sayfa</button>
+              <button id="randomAyahBtn" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-gray-700 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400 transition">Rastgele Âyet</button>
+              <button id="showTranslationBtn" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-green-700 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-gray-400 transition">Meali Göster</button>
+            </div>
+            <div id="headerRow2" class="hidden sm:grid sm:grid-cols-4 gap-2 items-center">
+              <button id="listenBtn" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-blue-700 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 transition">Dinle</button>
+              <button id="fullScreenBtn" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-indigo-700 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">Tam Ekran</button>
+              <a href="tavsiye.html" class="inline-flex items-center rounded-xl border border-gray-300 bg-purple-700 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-400 transition">Hadis Oku</a>
+              <button id="onePageInfoBtn" class="inline-flex items-center rounded-xl border border-gray-300 bg-amber-600 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-300 transition">Neden 1 Sayfa?</button>
+            </div>
+            
+            <!-- Mobil: 3 satır -->
+            <div id="headerRow1Mobile" class="grid grid-cols-2 gap-2 items-center mb-2 sm:hidden">
+              <span id="pageBadgeMobile" class="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 border border-gray-200 whitespace-nowrap">Sayfa –</span>
+              <button id="showTranslationBtnMobile" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-green-700 text-white px-4 py-2 text-sm font-medium hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-gray-400 transition">Meali Göster</button>
+            </div>
+            <div id="headerRow2Mobile" class="grid grid-cols-2 gap-2 items-center mb-2 sm:hidden">
+              <button id="randomPageBtnMobile" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-gray-900 text-white px-4 py-2 text-sm font-medium hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-400 transition">Rastgele Sayfa</button>
+              <button id="randomAyahBtnMobile" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-gray-700 text-white px-4 py-2 text-sm font-medium hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400 transition">Rastgele Âyet</button>
+            </div>
+            <div id="headerRow3Mobile" class="grid grid-cols-4 gap-2 items-center sm:hidden">
+              <button id="listenBtnMobile" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-blue-700 text-white px-4 py-2 text-sm font-medium hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 transition">Dinle</button>
+              <button id="fullScreenBtnMobile" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-indigo-700 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">Tam Ekran</button>
+              <a href="tavsiye.html" class="inline-flex items-center rounded-xl border border-gray-300 bg-purple-700 text-white px-4 py-2 text-sm font-medium hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-400 transition">Hadis Oku</a>
+              <button id="onePageInfoBtnMobile" class="inline-flex items-center rounded-xl border border-gray-300 bg-amber-600 text-white px-4 py-2 text-sm font-medium hover:bg-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-300 transition">Neden&nbsp;1 Sayfa?</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="p-4 sm:p-6 text-center">
+          <div id="ayahContainer" class="hidden relative">
+            <div id="ayahBox" class="text-2xl sm:text-3xl leading-relaxed font-[Noto Naskh Arabic] text-gray-800 text-right"></div>
+            <div id="translationBox" class="hidden mt-4 text-lg sm:text-xl text-gray-700 font-serif text-left"></div>
+            <div id="localLoaderAyah" class="loaderLocal">
+              <div class="flex flex-col items-center gap-3">
+                <div class="spinner"></div>
+                <div class="text-sm text-gray-700"><span class="text"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="pageBox" class="w-full flex justify-center gap-4 relative">
+            <div id="pageTranslationBox" class="hidden text-left text-[18px] sm:text-[20px] text-gray-800 font-serif leading-relaxed border border-gray-200 rounded-xl p-4 overflow-y-auto h-[94vh] w-1/2 bg-gray-50"></div>
+            <img id="pageImg" src="" alt="Kur'an-ı Kerim sayfa görüntüsü" class="rounded-xl border border-gray-200 shadow-sm select-none" loading="eager" referrerpolicy="no-referrer" />
+            <div id="localLoaderPage" class="loaderLocal rounded-xl">
+              <div class="flex flex-col items-center gap-3">
+                <div class="spinner"></div>
+                <div class="text-sm text-gray-700"><span class="text"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Yerel Loader'lar -->
+
+    <!-- Popup: Nasıl Kullanılır -->
+    <dialog id="howToUseDialog" class="rounded-2xl p-6 sm:p-10 max-w-4xl w-full bg-white text-gray-800 shadow-2xl">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-semibold mb-2 text-center">Nasıl Kullanılır?</h2>
+        <p class="text-sm text-gray-500 text-center">Tüm özellikler ve kullanım kılavuzu</p>
+      </div>
+      
+      <!-- Tab Butonları -->
+      <div class="grid grid-cols-3 border-b border-gray-200 mb-6">
+        <button id="tabFunctions" class="tab-button active px-4 py-3 text-sm font-medium border-b-2 border-gray-900 text-gray-900 whitespace-nowrap">
+          İşlevler
+        </button>
+        <button id="tabNavigation" class="tab-button px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap">
+          Sayfada Gezinme
+        </button>
+        <button id="tabTips" class="tab-button px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap">
+          İpuçları ve İletişim
+        </button>
+      </div>
+      
+      <div class="overflow-y-auto max-h-[70vh] pr-2">
+        <!-- Tab İçerikleri -->
+        
+        <!-- Tab 1: İşlevler -->
+        <div id="tabContentFunctions" class="tab-content">
+          <div class="space-y-6">
+            <!-- Butonlar ve İşlevler -->
+            <div>
+              <h3 class="text-lg font-semibold mb-4 text-gray-900 border-b pb-2">Butonlar ve İşlevler</h3>
+            <div class="space-y-4">
+              <!-- Sayfa Badge -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 border border-gray-200 whitespace-nowrap pointer-events-none w-full sm:w-auto justify-center">
+                    Sayfa 301
+                  </span>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  Şu anda görüntülenen sayfa numarasını gösterir. Sayfa modunda aktif olur ve her sayfa değişikliğinde güncellenir.
+                </div>
+              </div>
+
+              <!-- Âyet Badge -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 border border-gray-200 whitespace-nowrap pointer-events-none w-full sm:w-auto justify-center">
+                    Âyet 2:255
+                  </span>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  Şu anda görüntülenen âyetin bilgisini gösterir (sure numarası ve âyet numarası). Âyet modunda aktif olur.
+                </div>
+              </div>
+
+              <!-- Rastgele Sayfa -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <button type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-gray-900 text-white px-4 py-2 text-sm font-medium hover:bg-gray-800 transition pointer-events-none w-full sm:w-auto justify-center">
+                    Rastgele Sayfa
+                  </button>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  Kur'an-ı Kerim'den rastgele bir sayfa gösterir. Her tıklamada farklı bir sayfa açılır.
+                </div>
+              </div>
+
+              <!-- Rastgele Âyet -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <button type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-gray-700 text-white px-4 py-2 text-sm font-medium hover:bg-gray-600 transition pointer-events-none w-full sm:w-auto justify-center">
+                    Rastgele Âyet
+                  </button>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  Kur'an-ı Kerim'den rastgele bir âyet gösterir. Arapça metin ve Türkçe meali birlikte görüntülenir.
+                </div>
+              </div>
+
+              <!-- Meali Göster -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <button type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-green-700 text-white px-4 py-2 text-sm font-medium hover:bg-green-600 transition pointer-events-none w-full sm:w-auto justify-center">
+                    Meali Göster
+                  </button>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  Sayfa modunda sayfanın Türkçe mealini gösterir veya gizler. Âyet modunda ise ayetin mealini gösterir/gizler.
+                </div>
+              </div>
+
+              <!-- Dinle -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <button type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-blue-700 text-white px-4 py-2 text-sm font-medium hover:bg-blue-600 transition pointer-events-none w-full sm:w-auto justify-center">
+                    Dinle
+                  </button>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  <strong>Sayfa modunda:</strong> O sayfadaki tüm ayetleri sırayla sesli olarak okur.<br>
+                  <strong>Âyet modunda:</strong> Sadece gösterilen ayeti sesli olarak okur. İlerleme durumu buton üzerinde görüntülenir.
+                </div>
+              </div>
+
+              <!-- Tam Ekran -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <button type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-indigo-700 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-600 transition pointer-events-none w-full sm:w-auto justify-center">
+                    Tam Ekran
+                  </button>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  Sayfa görüntüsünü tam ekran moduna alır. Tam ekranda zoom yapabilir, yakınlaştırıp uzaklaştırabilirsiniz. Sadece sayfa modunda kullanılabilir.
+                </div>
+              </div>
+
+              <!-- Hadis Oku -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <a href="tavsiye.html" class="inline-flex items-center rounded-xl border border-gray-300 bg-purple-700 text-white px-4 py-2 text-sm font-medium hover:bg-purple-600 transition pointer-events-auto w-full sm:w-auto justify-center">
+                    Hadis Oku
+                  </a>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  Hadis sayfasına yönlendirir. Buhârî ve Müslim'den rastgele hadisler okuyabilirsiniz.
+                </div>
+              </div>
+
+              <!-- Neden 1 Sayfa? -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <button type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-amber-600 text-white px-4 py-2 text-sm font-medium hover:bg-amber-500 transition pointer-events-none w-full sm:w-auto justify-center">
+                    Neden 1 Sayfa?
+                  </button>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  Günde bir sayfa veya bir âyet okumanın önemini açıklayan bilgilendirme penceresini açar. Psikolojik ve manevi açıklamalar içerir.
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Sayfada Gezinme -->
+        <div id="tabContentNavigation" class="tab-content hidden">
+          <div class="space-y-6">
+            <!-- Navigasyon -->
+            <div>
+              <h3 class="text-lg font-semibold mb-4 text-gray-900 border-b pb-2">Sayfa Gezinme</h3>
+            <div class="space-y-4">
+              <!-- Swipe/Kaydırma -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <div class="text-sm font-medium text-gray-700 bg-white px-4 py-2 rounded-lg border border-gray-300 text-center">
+                    📱 Sağa/Sola Kaydır
+                  </div>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  <strong>Mobil:</strong> Sayfayı parmağınızla sağa veya sola kaydırarak sayfa değiştirebilirsiniz.<br>
+                  <strong>Masaüstü:</strong> Mouse ile sürükleyerek (drag) sayfa değiştirebilirsiniz.<br>
+                  <strong>Arapça okuma yönü:</strong> Sağa kaydırma = İleri (sonraki sayfa), Sola kaydırma = Geri (önceki sayfa).
+                </div>
+              </div>
+
+              <!-- Klavye -->
+              <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center p-3 bg-gray-50 rounded-lg">
+                <div class="flex-shrink-0 w-full sm:w-48">
+                  <div class="flex gap-2 flex-wrap">
+                    <kbd class="px-3 py-1.5 bg-gray-200 text-gray-800 rounded border border-gray-300 text-sm font-mono font-semibold">←</kbd>
+                    <kbd class="px-3 py-1.5 bg-gray-200 text-gray-800 rounded border border-gray-300 text-sm font-mono font-semibold">→</kbd>
+                    <kbd class="px-3 py-1.5 bg-gray-200 text-gray-800 rounded border border-gray-300 text-sm font-mono font-semibold">A</kbd>
+                    <kbd class="px-3 py-1.5 bg-gray-200 text-gray-800 rounded border border-gray-300 text-sm font-mono font-semibold">D</kbd>
+                  </div>
+                </div>
+                <div class="flex-1 text-sm text-gray-700">
+                  <strong>Sol Ok (←) veya A:</strong> İleri (sonraki sayfa) - Arapça'da sola doğru ileri gider.<br>
+                  <strong>Sağ Ok (→) veya D:</strong> Geri (önceki sayfa) - Arapça'da sağa doğru geri gider.<br>
+                  Klavye kısayolları sadece sayfa modunda çalışır.
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: İpuçları ve İletişim -->
+        <div id="tabContentTips" class="tab-content hidden">
+          <div class="space-y-6">
+            <!-- İpuçları -->
+            <div>
+              <h3 class="text-lg font-semibold mb-4 text-gray-900 border-b pb-2">İpuçları</h3>
+              <div class="space-y-2 text-sm text-gray-700 bg-blue-50 p-4 rounded-lg">
+                <p>• <strong>Sayfa modu:</strong> Tam sayfa görüntüsü görüntülenir. Meali göster butonu ile Türkçe çeviriyi açabilirsiniz.</p>
+                <p>• <strong>Âyet modu:</strong> Tek bir ayet ve çevirisi gösterilir. Tam ekran butonu bu modda görünmez.</p>
+                <p>• <strong>Ses çalma:</strong> Dinle butonu ile ayetlerin sesli okunuşunu dinleyebilirsiniz. Sayfa modunda tüm ayetler sırayla okunur.</p>
+                <p>• <strong>Tam ekran:</strong> Sayfa görüntüsünü tam ekran yapabilir, zoom yaparak detaylı inceleyebilirsiniz.</p>
+                <p>• <strong>Arapça yön:</strong> Kur'an Arapça olduğu için sayfa gezinme mantığı Arapça okuma yönüne göre tasarlanmıştır (sağdan sola).</p>
+              </div>
+            </div>
+
+            <!-- İletişim -->
+            <div>
+              <h3 class="text-lg font-semibold mb-4 text-gray-900 border-b pb-2">İletişim</h3>
+              <div class="space-y-3">
+                <p class="text-sm text-gray-700">Sorularınız, önerileriniz veya geri bildirimleriniz için benimle iletişime geçebilirsiniz:</p>
+                <div class="flex flex-wrap gap-3">
+                  <a href="https://twitter.com/kenyoste" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    Twitter
+                  </a>
+                  <a href="https://instagram.com/kenyoste" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg text-sm font-medium transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                    Instagram
+                  </a>
+                  <a href="https://github.com/kenyoste" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-lg text-sm font-medium transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                    GitHub
+                  </a>
+                  <a href="https://www.linkedin.com/public-profile/settings?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_self_edit_contact-info%3BEIruTWdGRhyRFBk1LKCAgw%3D%3D" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-sm font-medium transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    LinkedIn
+                  </a>
+                  <a href="https://youtube.com/@kenyoste" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    YouTube
+                  </a>
+                  <a href="https://tiktok.com/@kenyoste" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-black hover:bg-gray-800 text-white rounded-lg text-sm font-medium transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/></svg>
+                    TikTok
+                  </a>
+                </div>
+                <p class="text-xs text-gray-500 mt-4">Tüm platformlarda: <strong>@kenyoste</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="mt-6 flex justify-center border-t pt-4">
+        <button id="closeHowToUseDialog" class="px-6 py-3 rounded-lg bg-gray-800 text-white text-base hover:bg-gray-700 transition">Kapat</button>
+      </div>
+    </dialog>
+
+    <!-- Popup: Neden 1 Sayfa -->
+    <dialog id="onePageDialog" class="rounded-2xl p-10 max-w-3xl w-full bg-white text-gray-800 shadow-2xl">
+      <h2 class="text-3xl font-semibold mb-6 text-center">Neden Günde 1 Sayfa veya Âyet?</h2>
+      <p class="text-base leading-relaxed text-gray-700 mb-4 italic text-center">
+        “Allah katında amellerin en makbulü az da olsa devam üzere yapılanıdır.” (Buhârî, Rikak, 18)
+      </p>
+      <p class="text-base leading-relaxed text-gray-700">
+        Resûlullah (s.a.v.) bir başka hadisinde buyurur: “En hayırlınız Kur’an’ı öğrenen ve öğretendir.” (Buhârî, Fedâilu’l-Kur’ân, 21). Bu hadis, Kur’an ile bağ kurmanın sürekli bir süreç olduğunu vurgular. Her gün bir sayfa okumak, bu hayırlı ilmin sürekli olmasını sağlar.
+      </p>
+      <p class="text-base leading-relaxed text-gray-700 mb-4">
+        İmam Nevevî’nin “el-Mecmû” adlı eserinde belirttiği gibi, az ama devamlı ibadet, kalbi yormadan Allah’a yaklaşmayı sağlar. Kur’an okumak, ruhu arındırır ve kalbi huzurla doldurur. “Kur’an okuyun, çünkü o kıyamet gününde okuyucusuna şefaat edecektir.” (Müslim, Müsâfirîn, 252).
+      </p>
+      <p class="text-base leading-relaxed text-gray-700 mb-4">
+        Davranış bilimleri ve nöropsikoloji alanında yapılan araştırmalar, alışkanlıkların kalıcı hale gelmesi için beynin <strong>tekrarlayan ama küçük ölçekli davranışlara</strong> ihtiyaç duyduğunu ortaya koymaktadır. Özellikle <strong>dopamin temelli ödül döngüsü</strong> düzenli tekrarlarla güçlenir. Bu da küçük ama istikrarlı eylemlerin uzun vadede büyük dönüşümler sağlamasını mümkün kılar.
+      </p>
+      <ul class="list-disc text-base text-gray-700 pl-6 space-y-3 mb-4">
+        <li><b>Süreklilik:</b> Küçük hedefler, istikrarsızlığı azaltır ve kalbi diri tutar.</li>
+        <li><b>Odak:</b> Bir sayfa, zihni yormadan derin anlamaya yönlendirir.</li>
+        <li><b>Manevî Kazanç:</b> Az ama istikrarlı ibadet, hem bilimsel hem ruhsal açıdan kalıcı dönüşüm sağlar.</li>
+      </ul>
+      <p class="text-base leading-relaxed text-gray-700 mb-4">
+        Harvard, Stanford ve Cambridge gibi üniversitelerde yapılan davranış araştırmaları; insan beyninin <b>yavaş, sürdürülebilir ilerlemeyi</b> ani değişimlere kıyasla daha kalıcı biçimde kodladığını göstermektedir. Günlük bir sayfa veya bir âyet okumak, bu nörolojik prensiple uyumlu şekilde beynin öğrenme devrelerini besler ve bilişsel süreklilik sağlar.
+      </p>
+      <p class="text-base leading-relaxed text-gray-700 mb-4">
+        Bu yaklaşım sadece manevî bir eylem değil, aynı zamanda bilimsel olarak da <b>alışkanlık oluşturma süreçlerine</b> dayanır. Az ama devamlı yapılan ibadet, beynin hipokampus bölgesinde kalıcı sinaptik yollar açarak uzun vadede hem ruhsal hem de zihinsel dengeyi destekler.
+      </p>
+      <div class="mt-8 mb-8 flex justify-center" style="margin-bottom: max(2rem, env(safe-area-inset-bottom));">
+        <button id="closeDialog" class="px-6 py-3 rounded-lg bg-gray-800 text-white text-base hover:bg-gray-700">Kapat</button>
+      </div>
+    </dialog>
+
+    <!-- Tam ekran araç çubuğu -->
+    <div id="fsToolbar" class="select-none">
+      <button id="fsHomeBtn" class="btn home">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3l9-8z"/></svg>
+        <span class="label">Anasayfaya Dön</span>
+      </button>
+      <button id="fsZoomIn" class="btn zin">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm1-7h-2v2H6v2h2v2h2v-2h2V9h-2V7z"/></svg>
+        <span class="label">Yakınlaştır</span>
+      </button>
+      <button id="fsZoomOut" class="btn zout">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM6 9h7v2H6z"/></svg>
+        <span class="label">Uzaklaştır</span>
+      </button>
+      <button id="fsZoomReset" class="btn zreset">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.708" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 4v5h5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="label">Sıfırla</span>
+      </button>
+    </div>
+
+    <div id="installPrompt">
+      <div class="w-full">
+          <p class="text-sm sm:text-base font-medium" style="font-size: 0.9em;">📱 Uygulamayı ana ekrana ekle, her gün düzenli takip et!</p> <br>
+          <button id="installYes" class="bg-green-600 text-white px-4 py-2 rounded-md block mx-auto" style="font-size: 1.4rem;" aria-label="Uygulamayı ana ekrana ekle">Evet</button>
+        <div id="installProgressWrap">
+          <div id="installProgress"></div>
+        </div>
+      </div>
+ 
+    </div>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.js').then(() => {
+          // Yeni SW kontrolcü olduğunda otomatik yenile
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            window.location.reload();
+          });
+        });
+      }
+
+      let deferredPrompt;
+      const installPrompt = document.getElementById('installPrompt');
+      const installYes = document.getElementById('installYes');
+      let installShown = false;
+      let pageReadyForInstallBanner = false;
+
+      const INSTALL_KEY = 'ikra_pwa_installed';
+      const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.navigator && window.navigator.standalone === true);
+      function shouldShowInstall(){
+        if (localStorage.getItem(INSTALL_KEY)) return false;
+        if (isStandalone()) {
+          // uygulama zaten ana ekrandan açıldı
+          localStorage.setItem(INSTALL_KEY, '1');
+          return false;
+        }
+        return true;
+      }
+
+      function showInstallPrompt(){
+        if (installShown) return;
+        installShown = true;
+        installPrompt.style.display = 'flex';
+        const bar = document.getElementById('installProgress');
+        bar.style.animation = 'none';
+        // trigger reflow to reset animation
+        void bar.offsetWidth;
+        bar.style.animation = 'progress5 4s linear forwards';
+        setTimeout(() => installPrompt.style.display = 'none', 4000);
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (pageReadyForInstallBanner && shouldShowInstall()) {
+        showInstallPrompt();
+        }
+      });
+
+      // Artık otomatik tetikleme, ilk sayfa görseli yüklendikten sonra yapılır (aşağıda img.load içinde)
+
+      installYes.addEventListener('click', async () => {
+        installPrompt.style.display = 'none';
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            try { localStorage.setItem(INSTALL_KEY, '1'); } catch {}
+            console.log('Uygulama ana ekrana eklendi');
+          }
+          deferredPrompt = null;
+        }
+      });
+
+      const TOTAL_PAGES = 604;
+      const BASE = 'https://raw.githubusercontent.com/GovarJabbar/Quran-PNG/master/';
+      const AYAH_API = 'https://api.alquran.cloud/v1/ayah/';
+      const PAGE_TRANSLATION_API = 'https://api.alquran.cloud/v1/page/';
+
+      const fileName = (n) => String(n).padStart(3, '0') + '.png';
+      const pageUrl = (n) => BASE + fileName(n);
+
+      const img = document.getElementById('pageImg');
+      const badge = document.getElementById('pageBadge');
+      const badgeMobile = document.getElementById('pageBadgeMobile');
+      const btnPage = document.getElementById('randomPageBtn');
+      const btnAyah = document.getElementById('randomAyahBtn');
+      const btnTrans = document.getElementById('showTranslationBtn');
+      const btnListen = document.getElementById('listenBtn');
+      const onePageInfoBtn = document.getElementById('onePageInfoBtn');
+      const onePageDialog = document.getElementById('onePageDialog');
+      const closeDialogBtn = document.getElementById('closeDialog');
+      const howToUseBtn = document.getElementById('howToUseBtn');
+      const howToUseBtnMobile = document.getElementById('howToUseBtnMobile');
+      const howToUseDialog = document.getElementById('howToUseDialog');
+      const closeHowToUseDialog = document.getElementById('closeHowToUseDialog');
+      const btnFullScreen = document.getElementById('fullScreenBtn');
+      
+      // Mobil butonlar
+      const btnPageMobile = document.getElementById('randomPageBtnMobile');
+      const btnAyahMobile = document.getElementById('randomAyahBtnMobile');
+      const btnTransMobile = document.getElementById('showTranslationBtnMobile');
+      const btnListenMobile = document.getElementById('listenBtnMobile');
+      const btnFullScreenMobile = document.getElementById('fullScreenBtnMobile');
+      const onePageInfoBtnMobile = document.getElementById('onePageInfoBtnMobile');
+      
+      const fsToolbar = document.getElementById('fsToolbar');
+      const fsHomeBtn = document.getElementById('fsHomeBtn');
+      const fsZoomInBtn = document.getElementById('fsZoomIn');
+      const fsZoomOutBtn = document.getElementById('fsZoomOut');
+      const fsZoomResetBtn = document.getElementById('fsZoomReset');
+      let zoomScale = 1;
+      const pageBox = document.getElementById('pageBox');
+      const headerActions = document.getElementById('headerActions');
+      const ayahContainer = document.getElementById('ayahContainer');
+      const ayahBox = document.getElementById('ayahBox');
+      const translationBox = document.getElementById('translationBox');
+      const pageTranslationBox = document.getElementById('pageTranslationBox');
+      const localLoaderPage = document.getElementById('localLoaderPage');
+      const localLoaderAyah = document.getElementById('localLoaderAyah');
+      function showLocalLoader(el, text){ if (!el) return; el.querySelector('.text').textContent = text; el.style.display = 'flex'; }
+      function hideLocalLoader(el){ if (!el) return; el.style.display = 'none'; }
+
+      let currentPage = 0;
+      const TOTAL_AYAHS = 6236;
+      let currentMode = 'page';
+      let showTranslationPreferred = false; // Kullanıcı tercihi: çeviri açık mı kalsın?
+      
+      // Ses yönetimi
+      let currentAudio = null;
+      let currentAyahQueue = []; // Sayfa modunda çalınacak ayet numaraları
+      let currentAyahIndex = 0; // Şu anda çalan ayet indexi
+      let isPlaying = false;
+      let currentAyahNumber = null; // Âyet modunda çalan ayet numarası
+      let currentPageAyahs = []; // Sayfa modunda: sayfadaki ayet numaraları
+
+      function setBadge(v){ 
+        badge.textContent = v; 
+        if (badgeMobile) badgeMobile.textContent = v;
+      }
+      function randomPage(exclude){ let n; do { n = Math.floor(Math.random() * TOTAL_PAGES) + 1; } while (n === exclude); return n; }
+
+      // Ses durdurma
+      function stopAudio(){
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio = null;
+        }
+        isPlaying = false;
+        currentAyahIndex = 0;
+        currentAyahQueue = [];
+        currentAyahNumber = null;
+        btnListen.textContent = 'Dinle';
+        if (btnListenMobile) btnListenMobile.textContent = 'Dinle';
+      }
+
+      // Ayet ses URL'ini al
+      async function getAyahAudioUrl(ayahNumber){
+        try {
+          const res = await fetch(`${AYAH_API}${ayahNumber}/ar.alafasy`);
+          const data = await res.json();
+          if (data.status === 'OK' && data.data && data.data.audio) {
+            return data.data.audio;
+          }
+          // Fallback: islamic.network CDN
+          return `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayahNumber}.mp3`;
+        } catch {
+          // Fallback: islamic.network CDN
+          return `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayahNumber}.mp3`;
+        }
+      }
+
+      // Tek bir ayeti çal
+      async function playAyah(ayahNumber){
+        stopAudio();
+        try {
+          const audioUrl = await getAyahAudioUrl(ayahNumber);
+          currentAudio = new Audio(audioUrl);
+          currentAyahNumber = ayahNumber;
+          isPlaying = true;
+          btnListen.textContent = 'Durdur';
+          if (btnListenMobile) btnListenMobile.textContent = 'Durdur';
+
+          currentAudio.addEventListener('ended', () => {
+            currentAudio = null;
+            isPlaying = false;
+            btnListen.textContent = 'Dinle';
+            if (btnListenMobile) btnListenMobile.textContent = 'Dinle';
+          });
+
+          currentAudio.addEventListener('error', () => {
+            currentAudio = null;
+            isPlaying = false;
+            btnListen.textContent = 'Dinle';
+            if (btnListenMobile) btnListenMobile.textContent = 'Dinle';
+            console.error('Ses yüklenemedi');
+          });
+
+          await currentAudio.play();
+        } catch (err) {
+          console.error('Ses çalınamadı:', err);
+          isPlaying = false;
+          btnListen.textContent = 'Dinle';
+          if (btnListenMobile) btnListenMobile.textContent = 'Dinle';
+        }
+      }
+
+      // Sayfa modunda: Tüm ayetleri sırayla çal
+      async function playPageAyahs(){
+        if (currentPageAyahs.length === 0) {
+          // Önce sayfadaki ayetleri yükle
+          try {
+            const res = await fetch(`${PAGE_TRANSLATION_API}${currentPage}/tr.diyanet`);
+            const data = await res.json();
+            if (data.status === 'OK' && data.data && data.data.ayahs) {
+              currentPageAyahs = data.data.ayahs.map(a => a.number); // Global ayet numarası
+            } else {
+              btnListen.textContent = 'Dinle';
+              if (btnListenMobile) btnListenMobile.textContent = 'Dinle';
+              return;
+            }
+          } catch {
+            btnListen.textContent = 'Dinle';
+            if (btnListenMobile) btnListenMobile.textContent = 'Dinle';
+            return;
+          }
+        }
+
+        if (currentPageAyahs.length === 0) {
+          btnListen.textContent = 'Dinle';
+          if (btnListenMobile) btnListenMobile.textContent = 'Dinle';
+          return;
+        }
+
+        stopAudio();
+        currentAyahQueue = [...currentPageAyahs];
+        currentAyahIndex = 0;
+        await playNextAyahInQueue();
+      }
+
+      // Kuyruktaki bir sonraki ayeti çal
+      async function playNextAyahInQueue(){
+        if (currentAyahIndex >= currentAyahQueue.length) {
+          // Tüm ayetler bitti
+          stopAudio();
+          return;
+        }
+
+        const ayahNumber = currentAyahQueue[currentAyahIndex];
+        try {
+          const audioUrl = await getAyahAudioUrl(ayahNumber);
+          currentAudio = new Audio(audioUrl);
+          isPlaying = true;
+          const statusText = `Durdur (${currentAyahIndex + 1}/${currentAyahQueue.length})`;
+          btnListen.textContent = statusText;
+          if (btnListenMobile) btnListenMobile.textContent = statusText;
+
+          currentAudio.addEventListener('ended', () => {
+            currentAyahIndex++;
+            if (currentAyahIndex < currentAyahQueue.length) {
+              playNextAyahInQueue();
+            } else {
+              stopAudio();
+            }
+          });
+
+          currentAudio.addEventListener('error', () => {
+            // Hata olursa bir sonraki ayete geç
+            currentAyahIndex++;
+            if (currentAyahIndex < currentAyahQueue.length) {
+              playNextAyahInQueue();
+            } else {
+              stopAudio();
+            }
+          });
+
+          await currentAudio.play();
+        } catch (err) {
+          console.error('Ses çalınamadı:', err);
+          currentAyahIndex++;
+          if (currentAyahIndex < currentAyahQueue.length) {
+            playNextAyahInQueue();
+          } else {
+            stopAudio();
+          }
+        }
+      }
+
+      // Dinle butonu toggle
+      async function toggleListen(){
+        if (isPlaying) {
+          stopAudio();
+        } else {
+          if (currentMode === 'page') {
+            await playPageAyahs();
+          } else if (currentMode === 'ayah' && currentAyahNumber) {
+            await playAyah(currentAyahNumber);
+          } else if (currentMode === 'ayah') {
+            // Âyet modunda ama ayet numarası yoksa (yeni yüklenmişse), tekrar yükle
+            // Bu durumda loadRandomAyah'dan sonra ayet numarasını saklamamız gerekir
+            btnListen.textContent = 'Dinle';
+            if (btnListenMobile) btnListenMobile.textContent = 'Dinle';
+            return;
+          }
+        }
+      }
+
+      async function loadPage(n){
+        stopAudio(); // Sayfa değiştiğinde sesi durdur
+        currentPageAyahs = []; // Sayfa ayetlerini sıfırla
+        currentPage = n; setBadge(`Sayfa ${n}`);
+        currentMode = 'page';
+        document.body.classList.add('mode-page');
+        document.body.classList.remove('mode-ayah');
+        ayahContainer.classList.add('hidden');
+        pageBox.classList.remove('hidden');
+        document.getElementById('pageImg').style.display = 'block';
+        // Sayfa modunda tam ekran butonu görünür
+        btnFullScreen.classList.remove('hidden');
+        if (btnFullScreenMobile) btnFullScreenMobile.classList.remove('hidden');
+        // Yerel loader göster
+        showLocalLoader(localLoaderPage, 'Sayfa yükleniyor, lütfen bekleyiniz...');
+        img.src = pageUrl(n);
+        img.alt = `Kur'an-ı Kerim sayfa görüntüsü (${n})`;
+        // Çeviri kutusunu duruma göre aç/kapat
+        if (showTranslationPreferred) {
+          await showPageTranslation();
+          btnTrans.textContent = 'Meali Kapat';
+          if (btnTransMobile) btnTransMobile.textContent = 'Meali Kapat';
+        } else {
+          pageTranslationBox.classList.add('hidden');
+          btnTrans.textContent = 'Meali Göster';
+          if (btnTransMobile) btnTransMobile.textContent = 'Meali Göster';
+        }
+      }
+
+      async function loadRandomAyah(){
+        stopAudio(); // Ayet değiştiğinde sesi durdur
+        try {
+          setBadge('Âyet yükleniyor...');
+          showLocalLoader(localLoaderAyah, 'Âyet yükleniyor, lütfen bekleyiniz...');
+          const randomAyahNumber = Math.floor(Math.random() * TOTAL_AYAHS) + 1;
+          const [resAr, resTr] = await Promise.all([
+            fetch(`${AYAH_API}${randomAyahNumber}/ar.alafasy`),
+            fetch(`${AYAH_API}${randomAyahNumber}/tr.diyanet`)
+          ]);
+          const dataAr = await resAr.json();
+          const dataTr = await resTr.json();
+          if (dataAr.status !== 'OK' || dataTr.status !== 'OK') throw new Error('API hatası');
+          // Sayfa görünümünü tamamen gizle
+          pageBox.classList.add('hidden');
+          pageTranslationBox.classList.add('hidden');
+          img.style.display = 'none';
+
+          ayahContainer.classList.remove('hidden');
+          ayahBox.textContent = dataAr.data.text;
+          translationBox.innerHTML = `<span class='font-semibold'>${dataAr.data.numberInSurah}.</span> ${dataTr.data.text}`;
+          currentAyahNumber = randomAyahNumber; // Ayet numarasını sakla
+          if (showTranslationPreferred) {
+            translationBox.classList.remove('hidden');
+            btnTrans.textContent = 'Meali Kapat';
+            if (btnTransMobile) btnTransMobile.textContent = 'Meali Kapat';
+          } else {
+            translationBox.classList.add('hidden');
+            btnTrans.textContent = 'Meali Göster';
+            if (btnTransMobile) btnTransMobile.textContent = 'Meali Göster';
+          }
+          currentMode = 'ayah';
+          document.body.classList.add('mode-ayah');
+          document.body.classList.remove('mode-page');
+          const surahName = dataAr.data.surah.englishNameShort || dataAr.data.surah.englishName || '';
+          setBadge(`${surahName} • ${dataAr.data.numberInSurah}. âyet`);
+          // Tam ekran butonunu âyet modunda gizle
+          btnFullScreen.classList.add('hidden');
+          if (btnFullScreenMobile) btnFullScreenMobile.classList.add('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          ayahBox.textContent = 'Âyet yüklenemedi.';
+          translationBox.textContent = '';
+          setBadge('Hata');
+          currentAyahNumber = null;
+        } finally {
+          hideLocalLoader(localLoaderAyah);
+        }
+      }
+
+      async function toggleTranslation(){
+        if (currentMode === 'page') {
+          if (!currentPage) return;
+          if (pageTranslationBox.classList.contains('hidden')) {
+            await showPageTranslation();
+            pageTranslationBox.classList.remove('hidden');
+            btnTrans.textContent = 'Meali Kapat';
+            if (btnTransMobile) btnTransMobile.textContent = 'Meali Kapat';
+            showTranslationPreferred = true;
+          } else {
+            pageTranslationBox.classList.add('hidden');
+            btnTrans.textContent = 'Meali Göster';
+            if (btnTransMobile) btnTransMobile.textContent = 'Meali Göster';
+            showTranslationPreferred = false;
+          }
+        } else if (currentMode === 'ayah') {
+          translationBox.classList.toggle('hidden');
+          const isHidden = translationBox.classList.contains('hidden');
+          btnTrans.textContent = isHidden ? 'Meali Göster' : 'Meali Kapat';
+          if (btnTransMobile) btnTransMobile.textContent = isHidden ? 'Meali Göster' : 'Meali Kapat';
+          showTranslationPreferred = !isHidden;
+        }
+      }
+
+      // Geçerli sayfanın çevirisini yükle (yoksa)
+      async function showPageTranslation(){
+        try {
+          pageTranslationBox.innerHTML = '<div class="inlineSpinner"></div> <span>Yükleniyor...</span>';
+          const res = await fetch(`${PAGE_TRANSLATION_API}${currentPage}/tr.diyanet`);
+          const data = await res.json();
+          if (data.status === 'OK' && data.data && data.data.ayahs) {
+            // Ayet numaralarını sakla (sayfa ses çalma için)
+            currentPageAyahs = data.data.ayahs.map(a => a.number); // Global ayet numarası
+            const html = data.data.ayahs.map(a => `<p class='mb-3'><span class='font-semibold text-gray-900'>${a.numberInSurah}.</span> ${a.text}</p>`).join('');
+            pageTranslationBox.innerHTML = html;
+            pageTranslationBox.classList.remove('hidden');
+          } else {
+            pageTranslationBox.innerHTML = '<p class="text-red-500">Sayfa çevirisi yüklenemedi.</p>';
+          }
+        } catch {
+          pageTranslationBox.innerHTML = '<p class="text-red-500">Sayfa çevirisi yüklenemedi.</p>';
+        }
+      }
+
+      btnPage.addEventListener('click', () => loadPage(randomPage(currentPage)));
+      btnAyah.addEventListener('click', loadRandomAyah);
+      btnTrans.addEventListener('click', toggleTranslation);
+      btnListen.addEventListener('click', toggleListen);
+      
+      // Mobil butonlara event listener'ları ekle
+      if (btnPageMobile) btnPageMobile.addEventListener('click', () => loadPage(randomPage(currentPage)));
+      if (btnAyahMobile) btnAyahMobile.addEventListener('click', loadRandomAyah);
+      if (btnTransMobile) btnTransMobile.addEventListener('click', toggleTranslation);
+      if (btnListenMobile) btnListenMobile.addEventListener('click', toggleListen);
+
+      // "Neden 1 Sayfa?" popup davranışı
+      onePageInfoBtn.addEventListener('click', () => {
+        onePageDialog.showModal();
+        // Açılır açılmaz en üste kaydır
+        onePageDialog.scrollTop = 0;
+      });
+      if (onePageInfoBtnMobile) {
+        onePageInfoBtnMobile.addEventListener('click', () => {
+          onePageDialog.showModal();
+          onePageDialog.scrollTop = 0;
+        });
+      }
+      closeDialogBtn.addEventListener('click', () => onePageDialog.close());
+      // Arka plana tıklayınca kapat
+      onePageDialog.addEventListener('click', (e) => {
+        const rect = onePageDialog.getBoundingClientRect();
+        const clickedInDialog = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        if (!clickedInDialog) onePageDialog.close();
+      });
+      // ESC ile kapanma: default olarak kapanır; iptal olayını engellemiyoruz
+
+      // "Nasıl Kullanılır?" popup davranışı
+      const tabFunctions = document.getElementById('tabFunctions');
+      const tabNavigation = document.getElementById('tabNavigation');
+      const tabTips = document.getElementById('tabTips');
+      const tabContentFunctions = document.getElementById('tabContentFunctions');
+      const tabContentNavigation = document.getElementById('tabContentNavigation');
+      const tabContentTips = document.getElementById('tabContentTips');
+
+      function switchTab(tabName) {
+        // Tüm tab butonlarını ve içeriklerini resetle
+        [tabFunctions, tabNavigation, tabTips].forEach(btn => {
+          if (btn) {
+            btn.classList.remove('active', 'border-gray-900', 'text-gray-900');
+            btn.classList.add('border-transparent', 'text-gray-500');
+          }
+        });
+        [tabContentFunctions, tabContentNavigation, tabContentTips].forEach(content => {
+          if (content) content.classList.add('hidden');
+        });
+
+        // Seçilen tab'ı aktif yap
+        if (tabName === 'functions' && tabFunctions && tabContentFunctions) {
+          tabFunctions.classList.add('active', 'border-gray-900', 'text-gray-900');
+          tabFunctions.classList.remove('border-transparent', 'text-gray-500');
+          tabContentFunctions.classList.remove('hidden');
+        } else if (tabName === 'navigation' && tabNavigation && tabContentNavigation) {
+          tabNavigation.classList.add('active', 'border-gray-900', 'text-gray-900');
+          tabNavigation.classList.remove('border-transparent', 'text-gray-500');
+          tabContentNavigation.classList.remove('hidden');
+        } else if (tabName === 'tips' && tabTips && tabContentTips) {
+          tabTips.classList.add('active', 'border-gray-900', 'text-gray-900');
+          tabTips.classList.remove('border-transparent', 'text-gray-500');
+          tabContentTips.classList.remove('hidden');
+        }
+      }
+
+      if (tabFunctions) tabFunctions.addEventListener('click', (e) => {
+        e.stopPropagation();
+        switchTab('functions');
+      });
+      if (tabNavigation) tabNavigation.addEventListener('click', (e) => {
+        e.stopPropagation();
+        switchTab('navigation');
+      });
+      if (tabTips) tabTips.addEventListener('click', (e) => {
+        e.stopPropagation();
+        switchTab('tips');
+      });
+
+      if (howToUseBtn) {
+        howToUseBtn.addEventListener('click', () => {
+          howToUseDialog.showModal();
+          howToUseDialog.scrollTop = 0;
+          switchTab('functions'); // Modal açıldığında ilk tab'ı göster
+        });
+      }
+      if (howToUseBtnMobile) {
+        howToUseBtnMobile.addEventListener('click', () => {
+          howToUseDialog.showModal();
+          howToUseDialog.scrollTop = 0;
+          switchTab('functions'); // Modal açıldığında ilk tab'ı göster
+        });
+      }
+      if (closeHowToUseDialog) {
+        closeHowToUseDialog.addEventListener('click', () => howToUseDialog.close());
+      }
+      // Arka plana tıklayınca kapat (sadece backdrop'a tıklandığında)
+      if (howToUseDialog) {
+        howToUseDialog.addEventListener('click', (e) => {
+          // Eğer tıklama dialog içindeki herhangi bir elemente yapıldıysa, kapatma
+          if (e.target !== howToUseDialog && howToUseDialog.contains(e.target)) {
+            return;
+          }
+          // Sadece dialog'un backdrop'una (dışına) tıklandığında kapat
+          const rect = howToUseDialog.getBoundingClientRect();
+          const clickedInDialog = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+          if (!clickedInDialog) {
+            howToUseDialog.close();
+          }
+        });
+      }
+
+      // Tam ekran yardımcıları
+      function updateFullScreenButton(){
+        const inFull = !!document.fullscreenElement;
+        const text = inFull ? 'Tam Ekrandan Çık' : 'Tam Ekran';
+        btnFullScreen.textContent = text;
+        if (btnFullScreenMobile) btnFullScreenMobile.textContent = text;
+        // Arka planı beyazla / eski haline getir
+        document.body.style.backgroundColor = inFull ? '#ffffff' : '';
+        document.documentElement.style.backgroundColor = inFull ? '#ffffff' : '';
+        // Araç çubuğunu göster/gizle
+        if (inFull && currentMode === 'page') {
+          // Araç çubuğu tam ekranda görünmesi için pageBox içine taşınır
+          if (fsToolbar.parentElement !== pageBox) pageBox.appendChild(fsToolbar);
+          fsToolbar.style.display = 'block';
+          // Tam ekranda sadece sayfa görünsün: çeviri kapalı kalsın
+          if (!pageTranslationBox.classList.contains('hidden')) {
+            pageTranslationBox.classList.add('hidden');
+            btnTrans.textContent = 'Meali Göster';
+            if (btnTransMobile) btnTransMobile.textContent = 'Meali Göster';
+          }
+        } else {
+          fsToolbar.style.display = 'none';
+          // Tam ekrandan çıkınca geri body sonuna al
+          if (fsToolbar.parentElement !== document.body) document.body.appendChild(fsToolbar);
+        }
+        if (!inFull) {
+          zoomScale = 1;
+          img.style.transform = 'none';
+        }
+      }
+
+      // Tam ekran toggle fonksiyonu
+      async function toggleFullScreen(){
+        try {
+          if (!document.fullscreenElement) {
+            // Tam ekrana geçerken varsa çeviri panelini kapat
+            if (!pageTranslationBox.classList.contains('hidden')) {
+              pageTranslationBox.classList.add('hidden');
+              btnTrans.textContent = 'Meali Göster';
+              if (btnTransMobile) btnTransMobile.textContent = 'Meali Göster';
+            }
+            await pageBox.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch {}
+      }
+
+      btnFullScreen.addEventListener('click', toggleFullScreen);
+      if (btnFullScreenMobile) btnFullScreenMobile.addEventListener('click', toggleFullScreen);
+      document.addEventListener('fullscreenchange', updateFullScreenButton);
+
+      // İlk durumda görünürlük ve metin
+      updateFullScreenButton();
+
+      // Görsel yüklendiğinde loader'ı kapat
+      img.addEventListener('load', () => { 
+        hideLocalLoader(localLoaderPage);
+        // Sayfa tamamen görünür olduğunda install banner tetiklenebilir
+        pageReadyForInstallBanner = true;
+        if (deferredPrompt && !installShown && shouldShowInstall()) {
+          setTimeout(() => { if (!installShown && shouldShowInstall()) showInstallPrompt(); }, 1000);
+        } else if (!installShown) {
+          // beforeinstallprompt gelmediyse hiçbir şey gösterme (heuristic gereği)
+        }
+      });
+      img.addEventListener('error', () => { hideLocalLoader(localLoaderPage); setBadge('Görsel yüklenemedi'); });
+
+      loadPage(randomPage(0));
+
+      // ----- Swipe ile sayfa değiştirme -----
+      let touchStartX = null;
+      let touchStartY = null;
+      let touchStartTime = null;
+      const SWIPE_THRESHOLD = 50; // Minimum kaydırma mesafesi (px)
+      const SWIPE_MAX_VERTICAL = 100; // Maksimum dikey kaydırma (çok fazlaysa swipe sayılmasın)
+      const SWIPE_MAX_TIME = 500; // Maksimum swipe süresi (ms)
+
+      function handleTouchStart(e) {
+        // Sadece sayfa modunda ve tek parmak ile
+        if (currentMode !== 'page' || e.touches.length !== 1) return;
+        
+        // Eğer tam ekranda zoom aktifse, swipe'ı devre dışı bırak
+        if (document.fullscreenElement && zoomScale !== 1) return;
+        
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+      }
+
+      function handleTouchEnd(e) {
+        if (touchStartX === null || touchStartY === null || touchStartTime === null) return;
+        if (currentMode !== 'page') {
+          touchStartX = null;
+          touchStartY = null;
+          touchStartTime = null;
+          return;
+        }
+
+        // Eğer tam ekranda zoom aktifse, swipe'ı devre dışı bırak
+        if (document.fullscreenElement && zoomScale !== 1) {
+          touchStartX = null;
+          touchStartY = null;
+          touchStartTime = null;
+          return;
+        }
+
+        if (e.changedTouches.length !== 1) {
+          touchStartX = null;
+          touchStartY = null;
+          touchStartTime = null;
+          return;
+        }
+
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
+        const touchEndTime = Date.now();
+
+        const deltaX = touchEndX - touchStartX;
+        const deltaY = touchEndY - touchStartY;
+        const deltaTime = touchEndTime - touchStartTime;
+
+        // Yatay kaydırma yeterli mi?
+        const absDeltaX = Math.abs(deltaX);
+        const absDeltaY = Math.abs(deltaY);
+
+        // Reset
+        touchStartX = null;
+        touchStartY = null;
+        touchStartTime = null;
+
+        // Kontroller
+        if (absDeltaX < SWIPE_THRESHOLD) return; // Yeterli yatay kaydırma yok
+        if (absDeltaY > SWIPE_MAX_VERTICAL) return; // Çok fazla dikey kaydırma var
+        if (deltaTime > SWIPE_MAX_TIME) return; // Çok yavaş kaydırma
+
+        // Sağa kaydırma: bir sonraki sayfa (301 -> 302)
+        if (deltaX > 0) {
+          if (currentPage < TOTAL_PAGES) {
+            loadPage(currentPage + 1);
+          }
+        } 
+        // Sola kaydırma: bir önceki sayfa (301 -> 300)
+        else {
+          if (currentPage > 1) {
+            loadPage(currentPage - 1);
+          }
+        }
+      }
+
+      // Touch event listener'ları
+      pageBox.addEventListener('touchstart', handleTouchStart, { passive: true });
+      pageBox.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+      // Mouse drag desteği (masaüstü için)
+      let mouseDownX = null;
+      let mouseDownY = null;
+      let mouseDownTime = null;
+      let isMouseDown = false;
+
+      pageBox.addEventListener('mousedown', (e) => {
+        if (currentMode !== 'page') return;
+        if (document.fullscreenElement && zoomScale !== 1) return;
+        
+        mouseDownX = e.clientX;
+        mouseDownY = e.clientY;
+        mouseDownTime = Date.now();
+        isMouseDown = true;
+      });
+
+      pageBox.addEventListener('mouseup', (e) => {
+        if (!isMouseDown || mouseDownX === null) return;
+        if (currentMode !== 'page') {
+          isMouseDown = false;
+          mouseDownX = null;
+          mouseDownY = null;
+          mouseDownTime = null;
+          return;
+        }
+
+        if (document.fullscreenElement && zoomScale !== 1) {
+          isMouseDown = false;
+          mouseDownX = null;
+          mouseDownY = null;
+          mouseDownTime = null;
+          return;
+        }
+
+        const mouseUpX = e.clientX;
+        const mouseUpY = e.clientY;
+        const mouseUpTime = Date.now();
+
+        const deltaX = mouseUpX - mouseDownX;
+        const deltaY = mouseUpY - mouseDownY;
+        const deltaTime = mouseUpTime - mouseDownTime;
+
+        const absDeltaX = Math.abs(deltaX);
+        const absDeltaY = Math.abs(deltaY);
+
+        // Reset
+        isMouseDown = false;
+        const savedCurrentPage = currentPage;
+        mouseDownX = null;
+        mouseDownY = null;
+        mouseDownTime = null;
+
+        // Kontroller
+        if (absDeltaX < SWIPE_THRESHOLD) return;
+        if (absDeltaY > SWIPE_MAX_VERTICAL) return;
+        if (deltaTime > SWIPE_MAX_TIME) return;
+
+        // Sağa kaydırma (drag): bir sonraki sayfa (301 -> 302)
+        if (deltaX > 0) {
+          if (savedCurrentPage < TOTAL_PAGES) {
+            loadPage(savedCurrentPage + 1);
+          }
+        } 
+        // Sola kaydırma (drag): bir önceki sayfa (301 -> 300)
+        else {
+          if (savedCurrentPage > 1) {
+            loadPage(savedCurrentPage - 1);
+          }
+        }
+      });
+
+      // Mouse dışarı çıkınca reset
+      pageBox.addEventListener('mouseleave', () => {
+        isMouseDown = false;
+        mouseDownX = null;
+        mouseDownY = null;
+        mouseDownTime = null;
+      });
+
+      // ----- Klavye ile sayfa değiştirme (Arapça sayfa yapısına göre: sağdan sola) -----
+      document.addEventListener('keydown', (e) => {
+        // Sadece sayfa modunda çalış
+        if (currentMode !== 'page') return;
+        
+        // Eğer bir input alanı aktifse (yazı yazılıyorsa), klavye kısayollarını çalıştırma
+        const activeElement = document.activeElement;
+        if (activeElement && (
+          activeElement.tagName === 'INPUT' ||
+          activeElement.tagName === 'TEXTAREA' ||
+          activeElement.isContentEditable ||
+          activeElement.tagName === 'DIALOG'
+        )) {
+          return;
+        }
+
+        // Sol ok tuşu veya A tuşu: İleri (sonraki sayfa) - Arapça'da sola doğru ileri gider
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          if (currentPage < TOTAL_PAGES) {
+            e.preventDefault();
+            loadPage(currentPage + 1);
+          }
+        }
+        // Sağ ok tuşu veya D tuşu: Geri (önceki sayfa) - Arapça'da sağa doğru geri gider
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          if (currentPage > 1) {
+            e.preventDefault();
+            loadPage(currentPage - 1);
+          }
+        }
+      });
+
+      // ----- Tam ekran Zoom kontrolleri -----
+      function applyZoom(){
+        img.style.transformOrigin = 'center center';
+        img.style.transform = `scale(${zoomScale})`;
+      }
+      function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+      fsZoomInBtn.addEventListener('click', () => { zoomScale = clamp(zoomScale + 0.15, 0.5, 3); applyZoom(); });
+      fsZoomOutBtn.addEventListener('click', () => { zoomScale = clamp(zoomScale - 0.15, 0.5, 3); applyZoom(); });
+      fsZoomResetBtn.addEventListener('click', () => { zoomScale = 1; applyZoom(); });
+
+      // Mouse tekeri ile zoom (CTRL gerekmeden)
+      pageBox.addEventListener('wheel', (e) => {
+        if (!document.fullscreenElement) return;
+        if (!e.ctrlKey) {
+          const delta = e.deltaY;
+          zoomScale = clamp(zoomScale + (delta > 0 ? -0.1 : 0.1), 0.5, 3);
+          applyZoom();
+          // Yalnızca zoom amaçlı ise doğal scroll'u azalt
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // Pinch-zoom mobil
+      let pinchStartDist = null;
+      pageBox.addEventListener('touchstart', (e) => {
+        if (!document.fullscreenElement) return;
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+      pageBox.addEventListener('touchmove', (e) => {
+        if (!document.fullscreenElement) return;
+        if (e.touches.length === 2 && pinchStartDist) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const factor = dist / pinchStartDist;
+          zoomScale = clamp(factor, 0.5, 3);
+          applyZoom();
+          e.preventDefault();
+        }
+      }, { passive: false });
+      pageBox.addEventListener('touchend', () => { pinchStartDist = null; }, { passive: true });
+
+      // Anasayfaya dön: tam ekrandan çık ve en üste kay
+      fsHomeBtn.addEventListener('click', async () => {
+        if (document.fullscreenElement) {
+          try { await document.exitFullscreen(); } catch {}
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    </script>
+  </body>
+</html>

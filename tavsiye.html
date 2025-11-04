@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tavsiye – Her Gün Bir Hadis | İkra</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+          <!-- SEO Meta Tags -->
+    <meta name="author" content="@kenyoste, KarmanCorman Yazılım ve Bilişim Sistemleri" />
+    <meta name="description" content="Tavsiye – Sahih-i Buhari ve Sahih-i Müslim'den her gün bir hadis okuyun. Az ama devamlı okuma alışkanlığı kazanın." />
+    <meta name="keywords" content="hadis, Buhari, Müslim, tavsiye, rastgele hadis, dini uygulama, maneviyat, günlük okuma, psikoloji, alışkanlık, dopamin, nörobilim, Kenyoste, KarmanCorman Yazılım, bilişim sistemleri" />
+      <meta name="author" content="@kenyoste, KarmanCorman Yazılım ve Bilişim Sistemleri" />
+      <meta name="description" content="İkra – Kur'an-ı Kerim'den her gün bir sayfa veya âyet okuyun. Psikoloji ve nörobilim destekli bu platform, az ama düzenli okuma alışkanlığını güçlendirir. @kenyoste Yazılım tarafından geliştirilen İkra, sürdürülebilir manevi gelişim için tasarlandı." />
+      <meta name="keywords" content="Kur'an, Kuran, Kuran-ı Kerim, İkra, rastgele ayet, rastgele sayfa, dini uygulama, maneviyat, günlük okuma, Kur'an çevirisi, psikoloji, alışkanlık, dopamin, nörobilim, Kenyoste, KarmanCorman Yazılım, bilişim sistemleri" />
+      <meta name="robots" content="index, follow" />
+      <meta property="og:title" content="İkra – Her Gün Bir Hadis" />
+      <meta property="og:description" content="Hadis'lerden her gün bir hadis okuyarak kalıcı bir manevi alışkanlık oluşturun. KarmanCorman Yazılım tarafından geliştirilen İkra, psikolojik olarak sürdürülebilir okuma prensiplerine dayanır." />
+      <meta property="og:type" content="website" />
+      <meta property="og:url" content="https://kenyoste.com/ikra" />
+      <link rel="icon" type="image/x-icon" href="favicon.ico" />
+      <link rel="apple-touch-icon" href="logo.png" />
+      <link rel="manifest" href="manifest.json" />
+      <meta name="theme-color" content="#111827" />
+    <style>
+      dialog::backdrop { background: rgba(0,0,0,0.6); }
+      #oneHadisDialog { max-height: 85vh; overflow: auto; margin: 4vh auto 0 auto; }
+
+      /* Mobil görünüm */
+      @media (max-width: 640px) {
+        #oneHadisDialog { width: 94vw; padding: 1.25rem; max-height: 86vh; margin-top: 3vh; }
+        header .space-y-1 { display: flex; flex-direction: row; align-items: baseline; gap: 8px; row-gap: 0; }
+        header .space-y-1 > * { margin: 0 !important; }
+        header .space-y-1 p { white-space: nowrap; font-size: 0.9rem; }
+        header button {
+          font-size: 0.75rem;
+          padding: 0.25rem 0.5rem;
+          border-radius: 0.5rem;
+        }
+        header .flex-wrap {
+          gap: 0.25rem;
+          flex-wrap: wrap;
+        }
+      }
+
+      /* Yerel yükleme kaplaması */
+      .loaderLocal { position: absolute; inset: 0; background: rgba(255,255,255,0.9); display: none; align-items: center; justify-content: center; z-index: 10; border-radius: 0.75rem; }
+      .spinner { width: 42px; height: 42px; border: 3px solid #e5e7eb; border-top-color: #111827; border-radius: 9999px; animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      #hadisBox { min-height: 300px; }
+      
+      /* Header düzen: Badge üstte büyük, butonlar 2x2 grid */
+      #hadisBadge { font-size: 1.2rem !important; padding-top: 0.75rem !important; padding-bottom: 0.75rem !important; padding-left: 1rem !important; padding-right: 1rem !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #headerActionsHadis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; align-items: stretch; width: 100%; }
+      #headerActionsHadis button, #headerActionsHadis a { height: 40px; padding-left: 16px; padding-right: 16px; display: inline-flex; align-items: center; justify-content: center; }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
+    <main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-10">
+      <section class="bg-white rounded-2xl shadow-sm border border-gray-200">
+        <header class="flex flex-col gap-3 p-5 sm:p-6 border-b border-gray-100">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="space-y-1">
+              <h1 class="text-2xl font-semibold tracking-tight">Tavsiye</h1>
+              <p class="text-sm text-gray-500">En hayırlı amel, devamlı olandır</p>
+            </div>
+          </div>
+          <span id="hadisBadge" class="inline-flex items-center rounded-full bg-gray-100 font-medium text-gray-700 border border-gray-200 whitespace-nowrap w-fit">Hadis –</span>
+          <div id="headerActionsHadis">
+            <button id="oneHadisInfoBtn" class="inline-flex items-center rounded-xl border border-gray-300 bg-amber-600 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-300 transition">Neden 1 Hadis?</button>
+            <button id="randomHadisBtn" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-gray-900 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-400 transition">Rastgele Hadis</button>
+            <button id="showArabicBtn" type="button" class="inline-flex items-center rounded-xl border border-gray-300 bg-green-700 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-gray-400 transition">Arapçasını Göster</button>
+            <a href="index.html" class="inline-flex items-center rounded-xl border border-gray-300 bg-indigo-700 text-white px-4 py-2 text-sm sm:text-base font-medium hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">Kur'an'a Dön</a>
+          </div>
+        </header>
+
+        <div class="p-4 sm:p-6 text-center relative">
+          <div id="hadisContainer" class="relative">
+            <div id="hadisBox" class="text-lg sm:text-xl leading-relaxed text-gray-800 text-left font-serif mb-6 p-6 bg-gray-50 rounded-xl border border-gray-200">
+              <div class="text-center text-gray-500 mb-4">
+                <p class="text-sm">Rastgele Hadis butonuna tıklayarak bir hadis okuyabilirsiniz.</p>
+              </div>
+            </div>
+            <div id="arabicBox" class="hidden mt-4 text-xl sm:text-2xl leading-relaxed font-[Noto Naskh Arabic] text-gray-800 text-right p-6 bg-gray-50 rounded-xl border border-gray-200"></div>
+            <div id="localLoaderHadis" class="loaderLocal rounded-xl">
+              <div class="flex flex-col items-center gap-3">
+                <div class="spinner"></div>
+                <div class="text-sm text-gray-700"><span class="text"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Popup: Neden Günde 1 Hadis -->
+    <dialog id="oneHadisDialog" class="rounded-2xl p-10 max-w-3xl w-full bg-white text-gray-800 shadow-2xl">
+      <h2 class="text-3xl font-semibold mb-6 text-center">Neden Günde 1 Hadis?</h2>
+      <p class="text-base leading-relaxed text-gray-700 mb-4 italic text-center">
+        "Allah katında amellerin en makbulü az da olsa devam üzere yapılanıdır." (Buhârî, Rikak, 18)
+      </p>
+      <p class="text-base leading-relaxed text-gray-700">
+        Hadis okumak, Resûlullah'ın (s.a.v.) sünnetini öğrenmenin ve hayatımıza uygulamanın en güzel yoludur. Her gün bir hadis okumak, hem manevi hem de pratik bilgi birikimimizi artırır.
+      </p>
+      <p class="text-base leading-relaxed text-gray-700 mb-4">
+        Sahih-i Buhari ve Sahih-i Müslim, İslam'ın en güvenilir hadis kaynaklarıdır. Bu iki kaynaktan düzenli okuma yapmak, doğru bilgiye ulaşmanızı ve Peygamberimizin (s.a.v.) öğretilerini hayatınıza aktarmanızı sağlar.
+      </p>
+      <p class="text-base leading-relaxed text-gray-700 mb-4">
+        Az ama devamlı okumak, beynin öğrenme mekanizmalarını güçlendirir ve bilgilerin kalıcı hafızaya yerleşmesini kolaylaştırır. Günlük bir hadis okumak, bu bilimsel prensiple uyumlu şekilde sürdürülebilir bir öğrenme alışkanlığı oluşturur.
+      </p>
+      <div class="mt-8 mb-8 flex justify-center" style="margin-bottom: max(2rem, env(safe-area-inset-bottom));">
+        <button id="closeHadisDialog" class="px-6 py-3 rounded-lg bg-gray-800 text-white text-base hover:bg-gray-700">Kapat</button>
+      </div>
+    </dialog>
+
+    <script>
+      // CDN Kaynakları (Hadith API) – referans: https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1
+      // Örnek sayfa: https://fawazahmed0.github.io/hadiths/data.html?edition=tur-bukhari&type=section&num=0#hadith:tur-bukhari:300
+      const HADITH_CDN_BASE = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
+      const EDITIONS_TR = { buhari: 'tur-bukhari', muslim: 'tur-muslim' };
+      const EDITIONS_AR = { buhari: 'ara-bukhari', muslim: 'ara-muslim' };
+
+      let hadisTr = { buhari: [], muslim: [] }; // Türkçe korpuslar
+      let currentHadis = null; // {source, number, turkish, arabic?}
+      let showArabicPreferred = false; // Kullanıcı arapçayı açık görmek istiyorsa
+
+      const badge = document.getElementById('hadisBadge');
+      const btnRandomHadis = document.getElementById('randomHadisBtn');
+      const btnShowArabic = document.getElementById('showArabicBtn');
+      const hadisBox = document.getElementById('hadisBox');
+      const arabicBox = document.getElementById('arabicBox');
+      const localLoaderHadis = document.getElementById('localLoaderHadis');
+      const oneHadisInfoBtn = document.getElementById('oneHadisInfoBtn');
+      const oneHadisDialog = document.getElementById('oneHadisDialog');
+      const closeHadisDialog = document.getElementById('closeHadisDialog');
+
+      function showLocalLoader(text){ 
+        if (localLoaderHadis) {
+          const textEl = localLoaderHadis.querySelector('.text');
+          if (textEl) textEl.textContent = text;
+          localLoaderHadis.style.display = 'flex';
+        }
+      }
+      function hideLocalLoader(){ 
+        if (localLoaderHadis) localLoaderHadis.style.display = 'none';
+      }
+
+      function setBadge(v){ badge.textContent = v; }
+
+      // Yardımcı: .min.json -> .json fallback
+      async function fetchWithFallback(urlMin, urlPretty){
+        try { const r = await fetch(urlMin); if (r.ok) return await r.json(); } catch {}
+        const r2 = await fetch(urlPretty); if (r2.ok) return await r2.json();
+        throw new Error('CDN erişilemedi');
+      }
+
+      // Türkçe korpusları yükle (Buhârî ve Müslim)
+      async function loadHadisData(){
+        try {
+          const [bMin, mMin] = [
+            `${HADITH_CDN_BASE}/${EDITIONS_TR.buhari}.min.json`,
+            `${HADITH_CDN_BASE}/${EDITIONS_TR.muslim}.min.json`
+          ];
+          const [buhariData, muslimData] = await Promise.all([
+            fetchWithFallback(bMin, `${HADITH_CDN_BASE}/${EDITIONS_TR.buhari}.json`),
+            fetchWithFallback(mMin, `${HADITH_CDN_BASE}/${EDITIONS_TR.muslim}.json`)
+          ]);
+
+          // Beklenen şema: { metadata, hadiths: [{ hadithnumber, text, ...}] }
+          hadisTr.buhari = (buhariData.hadiths || []).map(h => ({ number: h.hadithnumber, text: h.text }));
+          hadisTr.muslim = (muslimData.hadiths || []).map(h => ({ number: h.hadithnumber, text: h.text }));
+        } catch (err) {
+          console.error('Hadis verileri yüklenemedi:', err);
+          hadisBox.innerHTML = '<p class="text-red-500">Hadis verileri yüklenemedi.</p>';
+        }
+      }
+
+      // Rastgele hadis göster
+      async function loadRandomHadis(){
+        const total = hadisTr.buhari.length + hadisTr.muslim.length;
+        if (total === 0) { hadisBox.innerHTML = '<p class="text-gray-500">Lütfen bekleyin, hadisler yükleniyor...</p>'; return; }
+
+        showLocalLoader('Hadis yükleniyor, lütfen bekleyiniz...');
+
+        setTimeout(async () => {
+          const pick = Math.floor(Math.random() * total);
+          let source = 'buhari';
+          let item;
+          if (pick < hadisTr.buhari.length) {
+            item = hadisTr.buhari[pick];
+            source = 'buhari';
+          } else {
+            item = hadisTr.muslim[pick - hadisTr.buhari.length];
+            source = 'muslim';
+          }
+
+          currentHadis = {
+            source,
+            number: item.number,
+            turkish: item.text,
+            arabic: null
+          };
+
+          const sourceName = source === 'buhari' ? 'Buhârî' : 'Müslim';
+          setBadge(`${sourceName} • ${item.number || ''}`);
+
+          hadisBox.innerHTML = `<p class=\"mb-4\">${currentHadis.turkish}</p><p class=\"text-sm text-gray-500 mt-4\">${sourceName}</p>`;
+          if (showArabicPreferred) {
+            await ensureArabicLoadedForCurrent();
+            arabicBox.classList.remove('hidden');
+            btnShowArabic.textContent = 'Arapçasını Gizle';
+          } else {
+            arabicBox.classList.add('hidden');
+            btnShowArabic.textContent = 'Arapçasını Göster';
+          }
+
+          hideLocalLoader();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 200);
+      }
+
+      // Arapça metni göster/gizle
+      async function toggleArabic(){
+        if (!currentHadis) return;
+        if (arabicBox.classList.contains('hidden')) {
+          await ensureArabicLoadedForCurrent();
+          arabicBox.classList.remove('hidden');
+          btnShowArabic.textContent = 'Arapçasını Gizle';
+          showArabicPreferred = true;
+        } else {
+          arabicBox.classList.add('hidden');
+          btnShowArabic.textContent = 'Arapçasını Göster';
+          showArabicPreferred = false;
+        }
+      }
+
+      // Geçerli hadis için Arapça metni yükle (yoksa)
+      async function ensureArabicLoadedForCurrent(){
+        if (!currentHadis) return;
+        if (currentHadis.arabic) { arabicBox.textContent = currentHadis.arabic; return; }
+        try {
+          showLocalLoader('Arapça metin yükleniyor...');
+          const ed = EDITIONS_AR[currentHadis.source];
+          const urlMin = `${HADITH_CDN_BASE}/${ed}/${currentHadis.number}.min.json`;
+          const urlPretty = `${HADITH_CDN_BASE}/${ed}/${currentHadis.number}.json`;
+          const data = await fetchWithFallback(urlMin, urlPretty);
+          let arText = '';
+          if (data && Array.isArray(data.hadiths) && data.hadiths.length) arText = data.hadiths[0].text || '';
+          else if (data && data.text) arText = data.text;
+          currentHadis.arabic = arText;
+          arabicBox.textContent = arText || 'Arapça metin bulunamadı.';
+        } catch (e) {
+          arabicBox.textContent = 'Arapça metin yüklenemedi.';
+        } finally {
+          hideLocalLoader();
+        }
+      }
+
+      // Event listeners
+      btnRandomHadis.addEventListener('click', loadRandomHadis);
+      btnShowArabic.addEventListener('click', toggleArabic);
+
+      // Popup davranışı
+      oneHadisInfoBtn.addEventListener('click', () => {
+        oneHadisDialog.showModal();
+        oneHadisDialog.scrollTop = 0;
+      });
+      closeHadisDialog.addEventListener('click', () => oneHadisDialog.close());
+      oneHadisDialog.addEventListener('click', (e) => {
+        const rect = oneHadisDialog.getBoundingClientRect();
+        const clickedInDialog = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        if (!clickedInDialog) oneHadisDialog.close();
+      });
+
+      // Sayfa yüklendiğinde hadis verilerini al ve ilk hadisi göster
+      loadHadisData().then(() => loadRandomHadis());
+    </script>
+  </body>
+</html>
+

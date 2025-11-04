@@ -1,0 +1,22 @@
+{
+    "name": "İkra – Kur'an'dan Her Gün Bir Sayfa",
+    "short_name": "İkra",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#f9fafb",
+    "theme_color": "#111827",
+    "description": "Her gün Kur’an’dan bir sayfa veya âyet okuyun. Maneviyat ve nörobilim dengesiyle istikrarlı okuma alışkanlığı kazanın.",
+    "icons": [
+      {
+        "src": "logo.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      },
+      {
+        "src": "logo.png",
+        "sizes": "512x512",
+        "type": "image/png"
+      }
+    ]
+  }
+  
